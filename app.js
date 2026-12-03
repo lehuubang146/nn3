@@ -10,6 +10,7 @@
   const STORAGE_ANSWERS = 'nn3_answers_v1';
   const STORAGE_FLAGS = 'nn3_flagged_v1';
   const STORAGE_THEME = 'nn3_theme_v2';
+  const STORAGE_UI_STATE = 'nn3_ui_state_v1';
 
   const ICONS = {
     flag: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
@@ -30,35 +31,81 @@
     layers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>'
   };
 
+  const DEFAULT_ORDER_IDS = QUESTIONS.map((q) => q.id);
+  const VALID_MODES = ['practice', 'bank', 'reading'];
+  const savedUi = loadJson(STORAGE_UI_STATE, {});
+  const hashMode = (window.location.hash || '').replace('#', '');
+  const initialMode = VALID_MODES.includes(hashMode)
+    ? hashMode
+    : VALID_MODES.includes(savedUi.mode)
+      ? savedUi.mode
+      : 'practice';
+  const savedPractice = savedUi.practice && typeof savedUi.practice === 'object' ? savedUi.practice : {};
+  const savedBank = savedUi.bank && typeof savedUi.bank === 'object' ? savedUi.bank : {};
+  const savedReading = savedUi.reading && typeof savedUi.reading === 'object' ? savedUi.reading : {};
+
+  const validOrderIds =
+    Array.isArray(savedPractice.orderIds) && savedPractice.orderIds.length === DEFAULT_ORDER_IDS.length
+      ? savedPractice.orderIds
+      : DEFAULT_ORDER_IDS;
+
   const state = {
-    mode: 'practice',
+    mode: initialMode,
     theme: loadTheme(),
     answers: loadJson(STORAGE_ANSWERS, {}),
     flaggedIds: loadJson(STORAGE_FLAGS, []),
     practice: {
-      sectionId: 'all',
-      smart: 'all',
-      instantFeedback: true,
-      shuffleQuestions: false,
-      shuffleOptions: false,
-      orderIds: QUESTIONS.map((q) => q.id),
-      shuffledOptionsCache: {},
-      shuffledTokensCache: {},
-      currentIndex: 0,
-      revealedIds: {},
-      reorderSelection: {},
+      sectionId: typeof savedPractice.sectionId === 'string' ? savedPractice.sectionId : 'all',
+      smart: typeof savedPractice.smart === 'string' ? savedPractice.smart : 'all',
+      instantFeedback:
+        typeof savedPractice.instantFeedback === 'boolean' ? savedPractice.instantFeedback : true,
+      shuffleQuestions: Boolean(savedPractice.shuffleQuestions),
+      shuffleOptions: Boolean(savedPractice.shuffleOptions),
+      orderIds: validOrderIds,
+      shuffledOptionsCache:
+        savedPractice.shuffledOptionsCache && typeof savedPractice.shuffledOptionsCache === 'object'
+          ? savedPractice.shuffledOptionsCache
+          : {},
+      shuffledTokensCache:
+        savedPractice.shuffledTokensCache && typeof savedPractice.shuffledTokensCache === 'object'
+          ? savedPractice.shuffledTokensCache
+          : {},
+      currentIndex: Number.isInteger(savedPractice.currentIndex) ? savedPractice.currentIndex : 0,
+      revealedIds:
+        savedPractice.revealedIds && typeof savedPractice.revealedIds === 'object'
+          ? savedPractice.revealedIds
+          : {},
+      reorderSelection:
+        savedPractice.reorderSelection && typeof savedPractice.reorderSelection === 'object'
+          ? savedPractice.reorderSelection
+          : {},
       confirmReset: false
     },
     bank: {
-      query: '',
-      sectionId: 'all',
-      subset: 'all',
-      showAllAnswers: true,
-      revealedSingle: {}
+      query: typeof savedBank.query === 'string' ? savedBank.query : '',
+      sectionId: typeof savedBank.sectionId === 'string' ? savedBank.sectionId : 'all',
+      subset: typeof savedBank.subset === 'string' ? savedBank.subset : 'all',
+      showAllAnswers:
+        typeof savedBank.showAllAnswers === 'boolean' ? savedBank.showAllAnswers : true,
+      revealedSingle:
+        savedBank.revealedSingle && typeof savedBank.revealedSingle === 'object'
+          ? savedBank.revealedSingle
+          : {}
     },
     reading: {
-      selectedId: READINGS[0] ? READINGS[0].id : '',
-      fontSize: 'md'
+      selectedId:
+        typeof savedReading.selectedId === 'string' &&
+        READINGS.some((r) => r.id === savedReading.selectedId)
+          ? savedReading.selectedId
+          : READINGS[0]
+            ? READINGS[0].id
+            : '',
+      fontSize:
+        savedReading.fontSize === 'sm' ||
+        savedReading.fontSize === 'md' ||
+        savedReading.fontSize === 'lg'
+          ? savedReading.fontSize
+          : 'md'
     },
     modal: {
       pageNumber: null,
@@ -88,6 +135,30 @@
   function saveFlags() {
     try {
       localStorage.setItem(STORAGE_FLAGS, JSON.stringify(state.flaggedIds));
+    } catch {}
+  }
+
+  function saveUiState() {
+    try {
+      const payload = {
+        mode: state.mode,
+        practice: {
+          sectionId: state.practice.sectionId,
+          smart: state.practice.smart,
+          instantFeedback: state.practice.instantFeedback,
+          shuffleQuestions: state.practice.shuffleQuestions,
+          shuffleOptions: state.practice.shuffleOptions,
+          orderIds: state.practice.orderIds,
+          shuffledOptionsCache: state.practice.shuffledOptionsCache,
+          shuffledTokensCache: state.practice.shuffledTokensCache,
+          currentIndex: state.practice.currentIndex,
+          revealedIds: state.practice.revealedIds,
+          reorderSelection: state.practice.reorderSelection
+        },
+        bank: state.bank,
+        reading: state.reading
+      };
+      localStorage.setItem(STORAGE_UI_STATE, JSON.stringify(payload));
     } catch {}
   }
 
@@ -811,6 +882,8 @@
         document.getElementById('navModal').classList.remove('hidden');
       });
     }
+
+    saveUiState();
   }
 
   function bindNavigatorActions(container, list, safeIdx, isMobileModal) {
@@ -1033,6 +1106,7 @@
     });
 
     bindProofButtons(root);
+    saveUiState();
   }
 
   // =========================================================================
@@ -1106,6 +1180,7 @@
     });
 
     bindProofButtons(root);
+    saveUiState();
   }
 
   function bindProofButtons(container) {
@@ -1119,6 +1194,13 @@
   }
 
   function renderCurrentMode() {
+    if (!VALID_MODES.includes(state.mode)) state.mode = 'practice';
+    try {
+      if (window.location.hash !== '#' + state.mode) {
+        history.replaceState(null, '', '#' + state.mode);
+      }
+    } catch {}
+
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       const isAct = btn.getAttribute('data-mode') === state.mode;
       btn.classList.toggle('is-active', isAct);
@@ -1130,6 +1212,14 @@
     else if (state.mode === 'bank') renderBank();
     else renderReading();
   }
+
+  window.addEventListener('hashchange', () => {
+    const nextMode = (window.location.hash || '').replace('#', '');
+    if (VALID_MODES.includes(nextMode) && nextMode !== state.mode) {
+      state.mode = nextMode;
+      renderCurrentMode();
+    }
+  });
 
   // =========================================================================
   // GLOBAL LISTENERS & BOOT
