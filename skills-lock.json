@@ -1,0 +1,202 @@
+{
+    "version": 1,
+    "skills": {
+        "banner-design": {
+            "source": "local/banner-design",
+            "sourceType": "local",
+            "skillPath": "skills/banner-design/SKILL.md"
+        },
+        "brainstorming": {
+            "source": "local/brainstorming",
+            "sourceType": "local",
+            "skillPath": "skills/brainstorming/SKILL.md"
+        },
+        "brand": {
+            "source": "local/brand",
+            "sourceType": "local",
+            "skillPath": "skills/brand/SKILL.md"
+        },
+        "code-simplify": {
+            "source": "local/code-simplify",
+            "sourceType": "local",
+            "skillPath": "skills/code-simplify/SKILL.md"
+        },
+        "convert-documents-to-markdown": {
+            "source": "local/convert-documents-to-markdown",
+            "sourceType": "local",
+            "skillPath": "skills/convert-documents-to-markdown/SKILL.md"
+        },
+        "deepseek-reasoning": {
+            "source": "local/deepseek-reasoning",
+            "sourceType": "local",
+            "skillPath": "skills/deepseek-reasoning/SKILL.md"
+        },
+        "design": {
+            "source": "local/design",
+            "sourceType": "local",
+            "skillPath": "skills/design/SKILL.md"
+        },
+        "design-system": {
+            "source": "local/design-system",
+            "sourceType": "local",
+            "skillPath": "skills/design-system/SKILL.md"
+        },
+        "dispatching-parallel-agents": {
+            "source": "local/dispatching-parallel-agents",
+            "sourceType": "local",
+            "skillPath": "skills/dispatching-parallel-agents/SKILL.md"
+        },
+        "editable-leadership-pptx": {
+            "source": "CamelKing1997/editable-leadership-pptx",
+            "sourceType": "github",
+            "skillPath": ".agents/skills/editable-leadership-pptx/SKILL.md"
+        },
+        "executing-plans": {
+            "source": "local/executing-plans",
+            "sourceType": "local",
+            "skillPath": "skills/executing-plans/SKILL.md"
+        },
+        "finishing-a-development-branch": {
+            "source": "local/finishing-a-development-branch",
+            "sourceType": "local",
+            "skillPath": "skills/finishing-a-development-branch/SKILL.md"
+        },
+        "graphify": {
+            "source": "local/graphify",
+            "sourceType": "local",
+            "skillPath": "skills/graphify/SKILL.md"
+        },
+        "hallmark": {
+            "source": "local/hallmark",
+            "sourceType": "local",
+            "skillPath": "skills/hallmark/SKILL.md"
+        },
+        "impeccable": {
+            "source": "pbakaus/impeccable",
+            "sourceType": "github",
+            "version": "4.9.2",
+            "commit": "d41d9860b0094dcb68030657da63461212835aaa",
+            "skillPath": "skills/impeccable/SKILL.md"
+        },
+        "no-ai-slop": {
+            "source": "local/no-ai-slop",
+            "sourceType": "local",
+            "skillPath": "skills/no-ai-slop/SKILL.md"
+        },
+        "open-code-review": {
+            "source": "local/open-code-review",
+            "sourceType": "local",
+            "skillPath": "skills/open-code-review/SKILL.md"
+        },
+        "ponytail": {
+            "source": "local/ponytail",
+            "sourceType": "local",
+            "skillPath": "skills/ponytail/SKILL.md"
+        },
+        "pptx": {
+            "source": "local/pptx",
+            "sourceType": "local",
+            "skillPath": "skills/pptx/SKILL.md"
+        },
+        "prompt-master": {
+            "source": "local/prompt-master",
+            "sourceType": "local",
+            "skillPath": "skills/prompt-master/SKILL.md"
+        },
+        "receiving-code-review": {
+            "source": "local/receiving-code-review",
+            "sourceType": "local",
+            "skillPath": "skills/receiving-code-review/SKILL.md"
+        },
+        "requesting-code-review": {
+            "source": "local/requesting-code-review",
+            "sourceType": "local",
+            "skillPath": "skills/requesting-code-review/SKILL.md"
+        },
+        "secure-coding-checklist": {
+            "source": "local/secure-coding-checklist",
+            "sourceType": "local",
+            "skillPath": "skills/secure-coding-checklist/SKILL.md"
+        },
+        "ship": {
+            "source": "local/ship",
+            "sourceType": "local",
+            "skillPath": "skills/ship/SKILL.md"
+        },
+        "slides": {
+            "source": "local/slides",
+            "sourceType": "local",
+            "skillPath": "skills/slides/SKILL.md"
+        },
+        "subagent-driven-development": {
+            "source": "local/subagent-driven-development",
+            "sourceType": "local",
+            "skillPath": "skills/subagent-driven-development/SKILL.md"
+        },
+        "systematic-debugging": {
+            "source": "local/systematic-debugging",
+            "sourceType": "local",
+            "skillPath": "skills/systematic-debugging/SKILL.md"
+        },
+        "taste-skill": {
+            "source": "local/taste-skill",
+            "sourceType": "local",
+            "skillPath": "skills/taste-skill/SKILL.md"
+        },
+        "test-driven-development": {
+            "source": "local/test-driven-development",
+            "sourceType": "local",
+            "skillPath": "skills/test-driven-development/SKILL.md"
+        },
+        "ui-styling": {
+            "source": "local/ui-styling",
+            "sourceType": "local",
+            "skillPath": "skills/ui-styling/SKILL.md"
+        },
+        "ui-ux-pro-max": {
+            "source": "local/ui-ux-pro-max",
+            "sourceType": "local",
+            "skillPath": "skills/ui-ux-pro-max/SKILL.md"
+        },
+        "using-git-worktrees": {
+            "source": "local/using-git-worktrees",
+            "sourceType": "local",
+            "skillPath": "skills/using-git-worktrees/SKILL.md"
+        },
+        "using-superpowers": {
+            "source": "local/using-superpowers",
+            "sourceType": "local",
+            "skillPath": "skills/using-superpowers/SKILL.md"
+        },
+        "verification-before-completion": {
+            "source": "local/verification-before-completion",
+            "sourceType": "local",
+            "skillPath": "skills/verification-before-completion/SKILL.md"
+        },
+        "web-performance": {
+            "source": "local/web-performance",
+            "sourceType": "local",
+            "skillPath": "skills/web-performance/SKILL.md"
+        },
+        "writing-plans": {
+            "source": "local/writing-plans",
+            "sourceType": "local",
+            "skillPath": "skills/writing-plans/SKILL.md"
+        },
+        "writing-skills": {
+            "source": "local/writing-skills",
+            "sourceType": "local",
+            "skillPath": "skills/writing-skills/SKILL.md"
+        },
+        "rust-anything": {
+            "source": "local/rust-anything",
+            "sourceType": "local",
+            "skillPath": "skills/rust-anything/SKILL.md"
+        },
+        "humanizer": {
+            "source": "local/humanizer",
+            "sourceType": "local",
+            "skillPath": "skills/humanizer/SKILL.md"
+        }
+    }
+}

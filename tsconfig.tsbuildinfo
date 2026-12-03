@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/practicemode.tsx","./src/components/readingmode.tsx","./src/components/reviewsheetmode.tsx","./src/components/sourcepagemodal.tsx","./src/lib/study.test.ts","./src/lib/study.ts","./src/types/nn3.ts"],"version":"5.9.3"}
