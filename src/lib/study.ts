@@ -1,10 +1,14 @@
 import type { AnswerRecord, StudyQuestion } from '@/types/nn3'
 
+export type SmartFilter = 'all' | 'unanswered' | 'wrong' | 'flagged'
+
 export interface FilterOptions {
   sectionId: string
   search: string
-  onlyWrong: boolean
+  smart?: SmartFilter
+  onlyWrong?: boolean
   answers: AnswerRecord
+  flaggedIds?: string[]
 }
 
 export interface StudyStats {
@@ -23,19 +27,25 @@ export function getSourcePageUrl(pageNumber: number, baseUrl = import.meta.env.B
 
 export function filterQuestions(
   questions: StudyQuestion[],
-  { sectionId, search, onlyWrong, answers }: FilterOptions,
+  { sectionId, search, smart, onlyWrong, answers, flaggedIds = [] }: FilterOptions,
 ): StudyQuestion[] {
   const query = search.trim().toLowerCase()
+  const activeSmart: SmartFilter = smart ?? (onlyWrong ? 'wrong' : 'all')
+  const flagSet = new Set(flaggedIds)
 
   return questions.filter((q) => {
     if (sectionId !== 'all' && q.sectionId !== sectionId) {
       return false
     }
 
-    if (onlyWrong) {
+    if (activeSmart === 'unanswered') {
+      if (answers[q.id]) return false
+    } else if (activeSmart === 'wrong') {
       if (q.type !== 'mcq') return false
       const chosen = answers[q.id]
       if (!chosen || chosen === q.correctOption) return false
+    } else if (activeSmart === 'flagged') {
+      if (!flagSet.has(q.id)) return false
     }
 
     if (query) {

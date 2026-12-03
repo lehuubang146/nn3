@@ -24,10 +24,10 @@ export function ReadingMode({ readings, onOpenSourcePage }: ReadingModeProps) {
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[260px_1fr]">
-      <aside className="rounded-xl border border-[#E5E5E0] bg-white p-3">
-        <div className="mb-2 flex items-center gap-2 px-2 py-1 text-xs font-semibold text-[#52525B]">
+      <aside className="mono-card p-3">
+        <div className="mb-2 flex items-center gap-2 px-2 py-1 text-xs font-bold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
           <BookOpenText size={15} />
-          <span>Danh sách 10 bài đọc</span>
+          <span>10 Bài đọc hiểu</span>
         </div>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5 lg:grid-cols-1">
           {readings.map((r) => {
@@ -39,14 +39,14 @@ export function ReadingMode({ readings, onOpenSourcePage }: ReadingModeProps) {
                 onClick={() => setSelectedId(r.id)}
                 className={`flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition ${
                   isActive
-                    ? 'bg-[#1E3A5F] text-white'
-                    : 'bg-[#FAFAF8] text-[#18181B] hover:bg-[#F0F0EC]'
+                    ? 'bg-[var(--text-primary)] font-semibold text-[var(--bg-surface)]'
+                    : 'bg-[var(--bg-muted)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
                 }`}
               >
                 <span>{r.title}</span>
                 <span
                   className={`font-mono text-[11px] tabular-nums ${
-                    isActive ? 'text-white/80' : 'text-[#71717A]'
+                    isActive ? 'opacity-80' : 'text-[var(--text-muted)]'
                   }`}
                 >
                   Tr.{r.pageNumber}
@@ -58,11 +58,11 @@ export function ReadingMode({ readings, onOpenSourcePage }: ReadingModeProps) {
       </aside>
 
       {active && (
-        <section className="rounded-xl border border-[#E5E5E0] bg-white p-5 sm:p-7">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#F0F0EC] pb-4">
-            <h2 className="text-lg font-bold text-[#18181B]">{active.title}</h2>
+        <section className="mono-card p-5 sm:p-7">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">{active.title}</h2>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-lg border border-[#E5E5E0] bg-[#FAFAF8] p-0.5 text-xs">
+              <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-0.5 text-xs">
                 {(['sm', 'md', 'lg'] as FontScale[]).map((size) => (
                   <button
                     key={size}
@@ -70,8 +70,8 @@ export function ReadingMode({ readings, onOpenSourcePage }: ReadingModeProps) {
                     onClick={() => setFontScale(size)}
                     className={`rounded-md px-2.5 py-1 font-medium transition ${
                       fontScale === size
-                        ? 'bg-white text-[#1E3A5F] shadow-xs'
-                        : 'text-[#52525B] hover:text-[#18181B]'
+                        ? 'bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] shadow-xs'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {size === 'sm' ? 'Nhỏ' : size === 'md' ? 'Vừa' : 'Lớn'}
@@ -82,15 +82,15 @@ export function ReadingMode({ readings, onOpenSourcePage }: ReadingModeProps) {
               <button
                 type="button"
                 onClick={() => onOpenSourcePage(active.pageNumber, active.title)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E5E0] bg-[#FAFAF8] px-3 py-1.5 text-xs font-semibold text-[#1E3A5F] transition hover:border-[#1E3A5F]/40 hover:bg-[#1E3A5F]/5"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-muted)]"
               >
-                <ImageIcon size={15} />
+                <ImageIcon size={14} />
                 Xem ảnh gốc (Trang {active.pageNumber})
               </button>
             </div>
           </div>
 
-          <p className={`font-jp max-w-[70ch] whitespace-pre-wrap text-[#18181B] ${textSizeClass}`}>
+          <p className={`font-jp max-w-[70ch] whitespace-pre-wrap text-[var(--text-primary)] ${textSizeClass}`}>
             {active.content}
           </p>
         </section>

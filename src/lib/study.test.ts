@@ -39,7 +39,7 @@ describe('study helpers', () => {
     expect(getSourcePageUrl(5, '/')).toBe('/source-pages/page-05.png')
   })
 
-  it('filters by section, search query, and wrong-only mode', () => {
+  it('filters by section, search query, wrong-only, unanswered, and flagged modes', () => {
     const answers = {
       'q-1': 'B' as const, // wrong (correct is A)
       'q-2': 'D' as const, // right
@@ -47,15 +47,32 @@ describe('study helpers', () => {
     const wrongOnly = filterQuestions(dataset.questions, {
       sectionId: 'all',
       search: '',
-      onlyWrong: true,
+      smart: 'wrong',
       answers,
     })
     expect(wrongOnly.map((q) => q.id)).toEqual(['q-1'])
 
+    const flaggedOnly = filterQuestions(dataset.questions, {
+      sectionId: 'all',
+      search: '',
+      smart: 'flagged',
+      answers,
+      flaggedIds: ['q-5', 'q-12'],
+    })
+    expect(flaggedOnly.map((q) => q.id)).toEqual(['q-5', 'q-12'])
+
+    const unansweredOnly = filterQuestions(dataset.questions, {
+      sectionId: 'all',
+      search: '',
+      smart: 'unanswered',
+      answers,
+    })
+    expect(unansweredOnly).toHaveLength(298)
+
     const searchByNum = filterQuestions(dataset.questions, {
       sectionId: 'all',
       search: '271',
-      onlyWrong: false,
+      smart: 'all',
       answers: {},
     })
     expect(searchByNum.some((q) => q.number === 271)).toBe(true)
