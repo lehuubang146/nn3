@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,10 +12,8 @@
   />
   <script>
     try {
-      var savedTheme = localStorage.getItem('nn3_theme_v1');
-      if (savedTheme === 'dark' || savedTheme === 'light') {
-        document.documentElement.setAttribute('data-theme', savedTheme);
-      }
+      var savedTheme = localStorage.getItem('nn3_theme_v2');
+      document.documentElement.setAttribute('data-theme', savedTheme === 'light' ? 'light' : 'dark');
     } catch (e) {}
   </script>
   <link rel="stylesheet" href="styles.css" />

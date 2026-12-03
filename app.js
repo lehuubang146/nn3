@@ -9,7 +9,7 @@
 
   const STORAGE_ANSWERS = 'nn3_answers_v1';
   const STORAGE_FLAGS = 'nn3_flagged_v1';
-  const STORAGE_THEME = 'nn3_theme_v1';
+  const STORAGE_THEME = 'nn3_theme_v2';
 
   const ICONS = {
     flag: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
@@ -37,7 +37,10 @@
       smart: 'all',
       instantFeedback: true,
       shuffleQuestions: false,
+      shuffleOptions: false,
       orderIds: QUESTIONS.map((q) => q.id),
+      shuffledOptionsCache: {},
+      shuffledTokensCache: {},
       currentIndex: 0,
       revealedIds: {},
       reorderSelection: {},
@@ -88,9 +91,9 @@
   function loadTheme() {
     try {
       const saved = localStorage.getItem(STORAGE_THEME);
-      if (saved === 'dark' || saved === 'light') return saved;
+      if (saved === 'light' || saved === 'dark') return saved;
     } catch {}
-    return 'light';
+    return 'dark';
   }
 
   function applyTheme() {
@@ -143,6 +146,35 @@
 
   function getQuestionById(id) {
     return QUESTIONS.find((q) => q.id === id);
+  }
+
+  function getRenderedOptions(q, useShuffle, cacheObj) {
+    if (!useShuffle) {
+      return q.options.map((opt) => ({
+        displayKey: opt.label,
+        originalKey: opt.label,
+        text: opt.text
+      }));
+    }
+    if (!cacheObj[q.id]) {
+      const baseKeys = q.options.map((o) => o.label);
+      const shuffled = shuffleArray(q.options);
+      cacheObj[q.id] = shuffled.map((opt, idx) => ({
+        displayKey: baseKeys[idx],
+        originalKey: opt.label,
+        text: opt.text
+      }));
+    }
+    return cacheObj[q.id];
+  }
+
+  function getRenderedTokenIndices(q, useShuffle, cacheObj) {
+    const indices = q.tokens.map((_, i) => i);
+    if (!useShuffle) return indices;
+    if (!cacheObj[q.id]) {
+      cacheObj[q.id] = shuffleArray(indices);
+    }
+    return cacheObj[q.id];
   }
 
   function updateMasteryPill() {
@@ -361,10 +393,11 @@
       let feedbackHtml = '';
 
       if (q.type === 'mcq') {
-        const optsHtml = q.options
+        const renderedOpts = getRenderedOptions(q, p.shuffleOptions, p.shuffledOptionsCache);
+        const optsHtml = renderedOpts
           .map((opt, idx) => {
-            const isSelected = chosen === opt.label;
-            const isTrue = opt.label === q.correctOption;
+            const isSelected = chosen === opt.originalKey;
+            const isTrue = opt.originalKey === q.correctOption;
             const cls = ['opt-btn'];
             let trailing = `<span class="opt-hint">${idx + 1}</span>`;
 
@@ -383,8 +416,8 @@
             }
 
             return `
-              <button type="button" class="${cls.join(' ')}" data-opt-label="${opt.label}" role="radio" aria-checked="${Boolean(isSelected)}">
-                <span class="opt-key">${escapeHtml(opt.label)}</span>
+              <button type="button" class="${cls.join(' ')}" data-orig-key="${opt.originalKey}" role="radio" aria-checked="${Boolean(isSelected)}">
+                <span class="opt-key">${escapeHtml(opt.displayKey)}</span>
                 <span class="opt-text">${escapeHtml(opt.text)}</span>
                 ${trailing}
               </button>
@@ -395,18 +428,22 @@
         bodyHtml = `<div class="options-list" role="radiogroup" aria-label="Các phương án trả lời">${optsHtml}</div>`;
 
         if (isRevealed) {
+          const correctDisp = (renderedOpts.find((o) => o.originalKey === q.correctOption) || { displayKey: q.correctOption }).displayKey;
           const bannerCls = chosen ? (chosen === q.correctOption ? 'is-correct' : 'is-wrong') : '';
           const statusBadge = chosen
             ? chosen === q.correctOption
               ? '<span class="status-pill is-correct">Chính xác</span>'
               : '<span class="status-pill is-wrong">Chưa đúng</span>'
             : '<span class="status-pill is-info">Đáp án gốc</span>';
+          const answerSummary = p.shuffleOptions
+            ? `Đáp án đúng: <strong>${escapeHtml(correctDisp)}</strong> (tô đậm gốc: <strong>${escapeHtml(q.correctOption)}</strong>)`
+            : `Đáp án tô đậm: <strong>${escapeHtml(q.correctOption)}</strong>`;
 
           feedbackHtml = `
             <div class="feedback-banner ${bannerCls}">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                 ${statusBadge}
-                <span>Đáp án tô đậm: <strong>${escapeHtml(q.correctOption)}</strong></span>
+                <span>${answerSummary}</span>
               </div>
               <button type="button" class="link-btn open-proof-btn" data-page="${q.pageNumber}" data-label="Câu ${q.number}">
                 ${ICONS.image}<span>Đối chiếu ảnh gốc (Trang ${q.pageNumber})</span>
@@ -416,6 +453,7 @@
         }
       } else {
         const picked = p.reorderSelection[q.id] || [];
+        const tokenIndices = getRenderedTokenIndices(q, p.shuffleOptions, p.shuffledTokensCache);
         const pickedHtml =
           picked.length === 0
             ? '<p class="reorder-placeholder">Bấm vào các mảnh từ bên dưới theo thứ tự để tự ghép câu (giữ nguyên dữ liệu gốc, không tự sinh đáp án).</p>'
@@ -426,10 +464,10 @@
                 )
                 .join('');
 
-        const poolHtml = q.tokens
+        const poolHtml = tokenIndices
           .map(
-            (tok, idx) =>
-              `<button type="button" class="token-chip ${picked.includes(idx) ? 'is-used' : ''}" data-tok-idx="${idx}">${escapeHtml(tok)}</button>`
+            (origIdx) =>
+              `<button type="button" class="token-chip ${picked.includes(origIdx) ? 'is-used' : ''}" data-tok-idx="${origIdx}">${escapeHtml(q.tokens[origIdx])}</button>`
           )
           .join('');
 
@@ -525,6 +563,10 @@
               <input type="checkbox" id="shuffleQuestionsChk" ${p.shuffleQuestions ? 'checked' : ''} />
               <span>Trộn thứ tự câu</span>
             </label>
+            <label class="check-label">
+              <input type="checkbox" id="shuffleOptionsChk" ${p.shuffleOptions ? 'checked' : ''} />
+              <span>Đảo đáp án</span>
+            </label>
           </div>
           <button type="button" class="btn-outline btn-sm mobile-map-btn" id="openMobileNavBtn">
             ${ICONS.grid}<span>Bản đồ (${list.length})</span>
@@ -578,6 +620,16 @@
       });
     }
 
+    const shufOptChk = document.getElementById('shuffleOptionsChk');
+    if (shufOptChk) {
+      shufOptChk.addEventListener('change', () => {
+        p.shuffleOptions = shufOptChk.checked;
+        p.shuffledOptionsCache = {};
+        p.shuffledTokensCache = {};
+        renderPractice();
+      });
+    }
+
     const resetFilterBtn = document.getElementById('resetFilterBtn');
     if (resetFilterBtn) {
       resetFilterBtn.addEventListener('click', () => {
@@ -589,9 +641,9 @@
     }
 
     if (q) {
-      root.querySelectorAll('[data-opt-label]').forEach((btn) => {
+      root.querySelectorAll('[data-orig-key]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.answers[q.id] = btn.getAttribute('data-opt-label');
+          state.answers[q.id] = btn.getAttribute('data-orig-key');
           saveAnswers();
           renderPractice();
         });
@@ -1108,9 +1160,10 @@
       saveFlags();
       renderPractice();
     } else if (q.type === 'mcq' && ['1', '2', '3', '4'].includes(e.key)) {
-      const opt = q.options[Number(e.key) - 1];
+      const renderedOpts = getRenderedOptions(q, p.shuffleOptions, p.shuffledOptionsCache);
+      const opt = renderedOpts[Number(e.key) - 1];
       if (opt) {
-        state.answers[q.id] = opt.label;
+        state.answers[q.id] = opt.originalKey;
         saveAnswers();
         renderPractice();
       }
