@@ -24,7 +24,10 @@
     eye: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
     eyeOff: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>',
     search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
-    close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+    close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    chevron: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>',
+    tick: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+    layers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>'
   };
 
   const state = {
@@ -142,6 +145,93 @@
 
   function getSection(sectionId) {
     return SECTIONS.find((s) => s.id === sectionId) || null;
+  }
+
+  function getSectionCount(sectionId) {
+    if (sectionId === 'all') return QUESTIONS.length;
+    return QUESTIONS.filter((q) => q.sectionId === sectionId).length;
+  }
+
+  function renderSectionDropdownHtml(dropdownId, selectedId, isTall) {
+    const selectedLabel = selectedId === 'all' ? 'Tất cả 7 phần' : (getSection(selectedId)?.title || '');
+    const selectedCount = getSectionCount(selectedId);
+
+    const items = [
+      { id: 'all', title: 'Tất cả 7 phần', count: QUESTIONS.length },
+      ...SECTIONS.map((s) => ({
+        id: s.id,
+        title: s.title,
+        count: getSectionCount(s.id)
+      }))
+    ];
+
+    const menuItemsHtml = items
+      .map((item) => {
+        const isSel = item.id === selectedId;
+        return `
+          <button type="button" class="dropdown-item ${isSel ? 'is-selected' : ''}" role="option" aria-selected="${isSel}" data-dd-value="${item.id}">
+            <span class="dropdown-item-left">
+              <span class="dropdown-item-check">${ICONS.tick}</span>
+              <span class="dropdown-item-label">${escapeHtml(item.title)}</span>
+            </span>
+            <span class="dropdown-item-count tabular-nums">${item.count} câu</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    return `
+      <div class="dropdown-wrap ${isTall ? 'is-tall' : ''}" id="${dropdownId}">
+        <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Lọc theo phần">
+          <span class="dropdown-trigger-main">
+            <span class="dropdown-trigger-icon">${ICONS.layers}</span>
+            <span class="dropdown-trigger-label">${escapeHtml(selectedLabel)}</span>
+          </span>
+          <span class="dropdown-trigger-right">
+            <span class="dropdown-count-tag tabular-nums">${selectedCount} câu</span>
+            <span class="dropdown-chevron">${ICONS.chevron}</span>
+          </span>
+        </button>
+        <div class="dropdown-menu hidden" role="listbox">
+          ${menuItemsHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function closeAllDropdowns(exceptId) {
+    document.querySelectorAll('.dropdown-wrap').forEach((wrap) => {
+      if (exceptId && wrap.id === exceptId) return;
+      const trigger = wrap.querySelector('.dropdown-trigger');
+      const menu = wrap.querySelector('.dropdown-menu');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      if (menu) menu.classList.add('hidden');
+    });
+  }
+
+  function bindSectionDropdown(dropdownId, onSelect) {
+    const wrap = document.getElementById(dropdownId);
+    if (!wrap) return;
+    const trigger = wrap.querySelector('.dropdown-trigger');
+    const menu = wrap.querySelector('.dropdown-menu');
+    if (!trigger || !menu) return;
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = menu.classList.contains('hidden');
+      closeAllDropdowns(dropdownId);
+      menu.classList.toggle('hidden', !willOpen);
+      trigger.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    wrap.querySelectorAll('[data-dd-value]').forEach((itemBtn) => {
+      itemBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const val = itemBtn.getAttribute('data-dd-value');
+        closeAllDropdowns();
+        onSelect(val);
+      });
+    });
   }
 
   function getQuestionById(id) {
@@ -356,11 +446,6 @@
       )
       .join('');
 
-    const sectionOptions = SECTIONS.map(
-      (s) =>
-        `<option value="${s.id}" ${p.sectionId === s.id ? 'selected' : ''}>${escapeHtml(s.title)}</option>`
-    ).join('');
-
     let mainCardHtml = '';
     if (!q) {
       let emptyTitle = 'Không có câu hỏi nào phù hợp bộ lọc';
@@ -548,10 +633,7 @@
       <div class="card filter-strip">
         <div class="filter-top">
           <div class="pill-group">${smartButtons}</div>
-          <select id="practiceSectionSelect" class="select-control" aria-label="Lọc theo phần">
-            <option value="all" ${p.sectionId === 'all' ? 'selected' : ''}>Tất cả 7 phần (${QUESTIONS.length} câu)</option>
-            ${sectionOptions}
-          </select>
+          ${renderSectionDropdownHtml('practiceSectionDropdown', p.sectionId, false)}
         </div>
         <div class="filter-bottom">
           <div class="check-group">
@@ -591,14 +673,11 @@
       });
     });
 
-    const secSel = document.getElementById('practiceSectionSelect');
-    if (secSel) {
-      secSel.addEventListener('change', () => {
-        p.sectionId = secSel.value;
-        p.currentIndex = 0;
-        renderPractice();
-      });
-    }
+    bindSectionDropdown('practiceSectionDropdown', (val) => {
+      p.sectionId = val;
+      p.currentIndex = 0;
+      renderPractice();
+    });
 
     const instChk = document.getElementById('instantFeedbackChk');
     if (instChk) {
@@ -798,11 +877,6 @@
     const b = state.bank;
     const list = filterQuestions({ sectionId: b.sectionId, smart: b.subset, query: b.query });
 
-    const sectionOptions = SECTIONS.map(
-      (s) =>
-        `<option value="${s.id}" ${b.sectionId === s.id ? 'selected' : ''}>${escapeHtml(s.title)}</option>`
-    ).join('');
-
     const subsetPills = [
       { id: 'all', label: 'Tất cả' },
       { id: 'wrong', label: 'Câu làm sai' },
@@ -878,10 +952,7 @@
               <input type="search" id="bankSearchInput" class="search-input" value="${escapeHtml(b.query)}" placeholder="Tìm số câu hoặc từ khóa tiếng Nhật..." aria-label="Tìm trong ngân hàng 300 câu" />
               ${b.query ? `<button type="button" id="clearBankSearch" class="search-clear" aria-label="Xóa tìm kiếm">${ICONS.close}</button>` : ''}
             </div>
-            <select id="bankSectionSelect" class="select-control" aria-label="Lọc theo phần">
-              <option value="all" ${b.sectionId === 'all' ? 'selected' : ''}>Tất cả 7 phần (${QUESTIONS.length} câu)</option>
-              ${sectionOptions}
-            </select>
+            ${renderSectionDropdownHtml('bankSectionDropdown', b.sectionId, true)}
           </div>
           <div class="filter-bottom">
             <div class="pill-group">${subsetPills}</div>
@@ -920,13 +991,10 @@
       });
     }
 
-    const secSel = document.getElementById('bankSectionSelect');
-    if (secSel) {
-      secSel.addEventListener('change', () => {
-        b.sectionId = secSel.value;
-        renderBank();
-      });
-    }
+    bindSectionDropdown('bankSectionDropdown', (val) => {
+      b.sectionId = val;
+      renderBank();
+    });
 
     root.querySelectorAll('[data-bank-subset]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1129,9 +1197,12 @@
     if (e.target === e.currentTarget) closeModals();
   });
 
+  document.addEventListener('click', () => closeAllDropdowns());
+
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      closeAllDropdowns();
       closeModals();
       return;
     }
