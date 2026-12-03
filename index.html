@@ -1,26 +1,142 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ôn Tập Nhật Ngữ 3 — Đề Cương Đầy Đủ 300 Câu & 10 Bài Đọc</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <script>
-      try {
-        var t = localStorage.getItem('nn3_theme_v1');
-        if (t === 'dark' || t === 'light') {
-          document.documentElement.setAttribute('data-theme', t);
-        }
-      } catch (e) {}
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập Nhật Ngữ 3 — Đề Cương Đầy Đủ 300 Câu &amp; 10 Bài Đọc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('nn3_theme_v1');
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </div>
+        <h1 class="brand-title">Ôn Tập Nhật Ngữ 3</h1>
+      </div>
+
+      <nav class="mode-tabs" aria-label="Chế độ học tập">
+        <button type="button" class="tab-btn is-active" data-mode="practice" aria-current="page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </svg>
+          <span>Ôn luyện</span>
+        </button>
+        <button type="button" class="tab-btn" data-mode="bank">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <span class="label-desktop">Ngân hàng 300 câu</span>
+          <span class="label-mobile">Tra cứu</span>
+        </button>
+        <button type="button" class="tab-btn" data-mode="reading">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+          </svg>
+          <span class="label-desktop">Bài đọc (10 bài)</span>
+          <span class="label-mobile">Bài đọc</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="mastery-pill" title="Số câu đã trả lời đúng trong mục Ôn luyện">
+          <span class="mastery-dot" aria-hidden="true"></span>
+          <span id="masteryText" class="tabular-nums">0/270 đã thuộc</span>
+        </div>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Đổi giao diện Sáng hoặc Tối" title="Đổi giao diện Sáng / Tối">
+          <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <svg id="themeIconSun" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="appRoot" class="app-container"></main>
+
+  <!-- Modal Xem Ảnh Gốc (Ẩn hoàn toàn cho tới khi user bấm nút) -->
+  <div id="imageModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Xem ảnh chụp tài liệu gốc">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span id="imageModalTitle" class="modal-title">Ảnh chụp từ tài liệu gốc (.docx)</span>
+          <span id="imageModalSubtitle" class="modal-subtitle"></span>
+        </div>
+        <div class="modal-tools">
+          <button type="button" id="prevPageBtn" class="icon-btn icon-btn-sm" aria-label="Trang trước" title="Trang trước">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+          </button>
+          <button type="button" id="nextPageBtn" class="icon-btn icon-btn-sm" aria-label="Trang sau" title="Trang sau">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+          </button>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <button type="button" id="zoomOutBtn" class="icon-btn icon-btn-sm" aria-label="Thu nhỏ" title="Thu nhỏ">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+          <span id="zoomLabel" class="zoom-label tabular-nums">100%</span>
+          <button type="button" id="zoomInBtn" class="icon-btn icon-btn-sm" aria-label="Phóng to" title="Phóng to">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+          <button type="button" id="closeImageModal" class="icon-btn icon-btn-sm" aria-label="Đóng ảnh gốc">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body modal-img-canvas">
+        <div id="imageLoadingBox" class="img-skeleton hidden"></div>
+        <div id="imageErrorBox" class="img-error-box hidden">
+          <p id="imageErrorText">Không thể tải ảnh trang gốc.</p>
+          <button type="button" id="retryImageBtn" class="btn-primary btn-sm">Thử tải lại</button>
+        </div>
+        <img id="imageModalImg" class="hidden" alt="Ảnh chụp trang tài liệu gốc Nhật Ngữ 3" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Question Navigator Modal -->
+  <div id="navModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Bản đồ câu hỏi">
+    <div class="modal-card modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">Chọn câu hỏi nhanh</span>
+        <button type="button" id="closeNavModal" class="icon-btn icon-btn-sm" aria-label="Đóng bản đồ câu hỏi">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div id="navModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="data/nn3-data.js"></script>
+  <script src="app.js"></script>
+</body>
 </html>

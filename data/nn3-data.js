@@ -1,4 +1,4 @@
-{
+window.NN3_DATA = {
   "meta": {
     "title": "ĐỀ CƯƠNG ÔN THI TIẾNG NHẬT NN3 – CÂU HỎI & ĐÁP ÁN",
     "subtitle": "Học kỳ I – Năm học 2026–2027 | Giữ nguyên câu hỏi và 4 lựa chọn theo PDF",
@@ -7950,4 +7950,4 @@
       "pageNumber": 34
     }
   ]
-}
+};

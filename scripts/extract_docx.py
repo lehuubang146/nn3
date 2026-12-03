@@ -10,7 +10,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(r"d:\NHAT_NGU_3")
 DOCX_PATH = ROOT / "De_cuong_NN3_day_du_cau_hoi_4_lua_chon_to_dam_dap_an.docx"
 PAGE_MAP_PATH = ROOT / "scripts" / "page_map.json"
-OUT_JSON_PATH = ROOT / "src" / "data" / "nn3-data.json"
+OUT_JSON_PATH = ROOT / "data" / "nn3-data.js"
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
@@ -192,7 +192,10 @@ def main() -> None:
     }
 
     OUT_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    OUT_JSON_PATH.write_text(
+        "window.NN3_DATA = " + json.dumps(data, ensure_ascii=False, indent=2) + ";\n",
+        encoding="utf-8",
+    )
     print(f"Extracted {len(sections)} sections, {len(questions)} questions, {len(readings)} readings -> {OUT_JSON_PATH}")
 
 

@@ -5,12 +5,18 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(r"d:\NHAT_NGU_3")
-DATA_PATH = ROOT / "src" / "data" / "nn3-data.json"
-IMG_DIR = ROOT / "public" / "source-pages"
+DATA_JS_PATH = ROOT / "data" / "nn3-data.js"
+IMG_DIR = ROOT / "assets" / "source-pages"
 
 
 def main() -> None:
-    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+    raw = DATA_JS_PATH.read_text(encoding="utf-8").strip()
+    prefix = "window.NN3_DATA = "
+    if not raw.startswith(prefix):
+        print("FAIL: data/nn3-data.js missing window.NN3_DATA prefix")
+        sys.exit(1)
+    json_str = raw[len(prefix):].rstrip(";").strip()
+    data = json.loads(json_str)
     errors: list[str] = []
 
     sections = data.get("sections", [])
@@ -78,7 +84,7 @@ def main() -> None:
         print(f"Total errors: {len(errors)}")
         sys.exit(1)
 
-    print("PASS: All 300 questions (1-270 MCQ with bolded answers, 271-300 reorder), 7 sections, and 10 reading passages verified with valid source page PNGs.")
+    print("PASS: data/nn3-data.js (300 questions, 7 sections, 10 readings) & 34 PNGs in assets/source-pages/ verified.")
 
 
 if __name__ == "__main__":

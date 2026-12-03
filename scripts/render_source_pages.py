@@ -12,7 +12,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(r"d:\NHAT_NGU_3")
 DOCX_PATH = ROOT / "De_cuong_NN3_day_du_cau_hoi_4_lua_chon_to_dam_dap_an.docx"
-OUT_IMG_DIR = ROOT / "public" / "source-pages"
+OUT_IMG_DIR = ROOT / "assets" / "source-pages"
 OUT_MAP_PATH = ROOT / "scripts" / "page_map.json"
 
 
